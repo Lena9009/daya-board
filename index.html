@@ -1,0 +1,793 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GS Positioning"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#F5F7FA"><meta name="color-scheme" content="light"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png"><link rel="icon" type="image/png" href="icon32.png"><link rel="manifest" href="manifest.webmanifest"><title>GS Positioning</title>
+<style>
+:root{
+  --bg:#F5F7FA;--panel:#FFFFFF;--ink:#1A2332;--sub:#5C6B7A;--mute:#8A96A3;
+  --line:#E6EAF0;--line2:#D5DCE6;--acc:#2563EB;--accSoft:#E8F0FE;
+  --ok:#059669;--okSoft:#ECFDF5;--bad:#DC2626;--badSoft:#FEF2F2;
+  --warn:#D97706;--warnSoft:#FFFBEB;--teal:#0D9488;--tealSoft:#F0FDFA;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04);
+  --h:#2563EB;--a:#D97706;
+  color-scheme:light;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+button{background:none;appearance:none;-webkit-appearance:none;touch-action:manipulation}
+header{position:sticky;top:0;z-index:5;background:var(--panel);padding:calc(env(safe-area-inset-top) + 8px) 14px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;flex:1;color:var(--acc);font-weight:750;letter-spacing:.2px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;color:var(--sub);font-size:13px;font-weight:650}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc);width:100%;padding:12px;font-size:16px;border-radius:10px}
+.hnav{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;margin-top:10px;gap:2px}
+.hnav button{flex:1;border:0;border-radius:8px;padding:8px 0;font-weight:650;font-size:13px;color:var(--sub);min-height:36px}
+.hnav button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+main{padding:2px 14px calc(env(safe-area-inset-bottom) + 28px)}
+.fsec{margin:12px 0 2px}
+.flab{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.06em;margin:0 2px 6px}
+.fscroll{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fscroll::-webkit-scrollbar{display:none}
+.frow{display:flex;gap:6px}
+.fchip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--sub);border-radius:999px;padding:0 12px;min-height:40px;font-size:13px;font-weight:650;display:inline-flex;align-items:center;white-space:nowrap}
+.frow .fchip{flex:1;justify-content:center;padding:0 8px}
+.fchip.on{background:var(--accSoft);color:var(--acc);border-color:#BFDBFE}
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.blk{font-size:13px;font-weight:750;color:var(--ink);margin:0 2px}
+.linkish{border:0;background:transparent;color:var(--acc);font-size:12px;font-weight:700;padding:6px 2px;min-height:32px}
+.mc{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;box-shadow:var(--shadow);color:inherit}
+.mc:active{border-color:#BFDBFE;background:var(--accSoft)}
+.mc .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);align-items:flex-start}
+.mc .tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tm{display:flex;align-items:center;margin:6px 0 2px;font-weight:650;font-size:16px;gap:4px}
+.tm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm .vs{flex:none;color:var(--mute);font-weight:500;font-size:12px;margin:0 4px}
+.tm .r{text-align:right}
+.theo{font-size:12px;color:var(--sub);margin-top:2px}
+.theo:empty{display:none}
+.gv{font-style:normal;font-size:11px;color:var(--acc);background:var(--accSoft);border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:650}
+.tagb{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:700;line-height:1.5}
+.tagb.chip{background:var(--tealSoft);color:var(--teal)}
+.tagb.flat{background:#F3F4F6;color:#4B5563}
+.tagb.miss{background:var(--warnSoft);color:var(--warn)}
+.bar{display:flex;height:6px;border-radius:4px;overflow:hidden;background:var(--line);margin:3px 0}
+.bar i{display:block}
+.lab{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);gap:8px;margin-top:6px}
+.nod{font-size:12px;color:var(--warn);background:var(--warnSoft);border-radius:8px;padding:4px 8px;display:inline-block;margin-top:6px}
+.empty{padding:22px 14px;text-align:center;color:var(--mute);border:1px dashed var(--line2);border-radius:12px;background:#FAFBFC;margin-top:10px}
+.empty b{display:block;color:var(--sub);margin-bottom:4px;font-weight:700}
+.lights{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.lights .lg{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.lights .lg i{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+.lights .lg.w i{background:var(--warn)}
+.lights .lg.b i{background:var(--bad)}
+.lights .lg b{font-weight:650;color:var(--sub)}
+.lights .lg em{font-style:normal;color:var(--mute)}
+.foot{font-size:11px;color:var(--mute);text-align:center;margin:14px 0 4px;line-height:1.5}
+.lock{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+.lockcard{width:min(360px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 18px;box-shadow:var(--shadow);text-align:center}
+.lockcard h2{margin:0 0 6px;font-size:20px;color:var(--acc);font-weight:750}
+.lockcard .mut{margin:0}
+.lockcard input{width:100%;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin:14px 0 10px;background:#fff;color:var(--ink)}
+.err{color:var(--bad);font-size:13px;min-height:1.2em;margin:8px 0 0}
+.rc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;box-shadow:var(--shadow)}
+.rc .meta{font-size:12px;color:var(--mute);margin-bottom:4px}
+.rc .rt{display:flex;align-items:center;gap:10px}
+.rc .vs{flex:1;min-width:0;font-size:16px;font-weight:650;line-height:1.35}
+.rc .vs small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.rc .score{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.rc .rl{display:flex;gap:8px;align-items:center;font-size:13px;padding-top:7px;margin-top:7px;border-top:1px solid var(--line);color:var(--ink)}
+.rc .rl .k{flex:0 0 48px;color:var(--mute);font-weight:700;font-size:12px}
+.y{color:var(--ok);font-weight:800}.x{color:var(--bad);font-weight:800}.q{color:var(--mute)}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.sum3 div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;box-shadow:var(--shadow)}
+.sum3 b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.sum3 span{font-size:11px;color:var(--mute)}
+.mut{color:var(--mute);font-size:12px;line-height:1.45}
+#det{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s;pointer-events:none;visibility:hidden}
+#det.on{transform:none;pointer-events:auto;visibility:visible}
+.mhead{flex:none;background:var(--panel);padding:calc(env(safe-area-inset-top) + 4px) 14px 4px;border-bottom:1px solid var(--line)}
+.back{border:0;background:transparent;color:var(--acc);font-weight:700;font-size:15px;padding:8px 0;min-height:40px}
+.sheetbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 14px 4px;box-shadow:var(--shadow)}
+.hero .kicker{font-size:11px;color:var(--mute);font-weight:650}
+.hero h1{margin:4px 0 0;font-size:20px;font-weight:750;line-height:1.35;letter-spacing:.2px;word-break:break-word}
+.hero h1 span{color:var(--mute);font-weight:500;font-size:13px;margin:0 4px}
+.hero .sub{margin-top:8px;font-size:12px;color:var(--sub);line-height:1.55;display:flex;flex-wrap:wrap;column-gap:0}
+.hero .sub span{white-space:nowrap}
+.hero .sub span:not(:last-child)::after{content:" ·";color:var(--mute);margin-right:6px}
+.hero-line{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.hero-line .k{font-size:11px;font-weight:700;color:var(--mute)}
+.hero-line .v{margin-top:2px;font-size:22px;font-weight:750;letter-spacing:.2px;line-height:1.2}
+.linepair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}
+.linehero .lh-k{font-size:11px;font-weight:700;color:var(--mute)}
+.linehero .lh-v{margin-top:2px;font-size:22px;font-weight:750;letter-spacing:.2px;line-height:1.15}
+.stdnote{margin-top:8px;display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--mute)}
+.stdnote b{font-weight:650;color:var(--sub);font-variant-numeric:tabular-nums;font-size:12px}
+#layerBox{padding:0 14px}
+.togbar{position:sticky;top:0;z-index:2;background:#F5F7FA;padding:8px 0 10px}
+.toggle-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.toggle{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 2px;text-align:center;min-height:54px;box-shadow:var(--shadow)}
+.toggle.on{border-color:var(--acc);background:var(--accSoft);box-shadow:inset 0 0 0 1px var(--acc)}
+.toggle .t{display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:750;line-height:1.15}
+.toggle .t b{font-size:12px;color:var(--ink)}
+.toggle.on .t b,.toggle.on .t span{color:var(--acc)}
+.toggle .t span{font-size:10px;font-weight:650;color:var(--sub)}
+.toggle .d{font-size:10px;color:var(--mute);margin-top:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 6px;font-size:15px;font-weight:750}
+.hint{font-size:12px;color:var(--mute);margin:0 0 8px;line-height:1.45}
+.tag{display:inline-block;font-size:11px;color:var(--sub);background:var(--bg);border-radius:999px;padding:2px 8px;margin-left:6px;font-weight:650;vertical-align:1px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--accSoft);color:var(--acc);margin-left:4px;vertical-align:3px}
+.badge.quiet{background:#F3F4F6;color:#4B5563}
+.flow{display:inline-flex;align-items:center;font-weight:700;font-size:11px;padding:2px 7px;border-radius:6px;margin-left:4px}
+.flow.up{background:var(--badSoft);color:var(--bad)}
+.flow.dn{background:var(--accSoft);color:var(--acc)}
+.flow.hold{background:#F3F4F6;color:#4B5563}
+.flow.warn{background:var(--warnSoft);color:var(--warn)}
+.book{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--bg)}
+.book .bh{font-weight:750;font-size:14px}
+.kv{display:grid;grid-template-columns:4.6em 1fr;gap:6px 10px;font-size:13px;align-items:start}
+.kv b{color:var(--mute);font-weight:650;font-size:12px}
+.kv span{overflow-wrap:break-word}
+.pbar-leg{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 2px;font-size:11px;color:var(--mute)}
+.pbar-leg i{font-style:normal;display:inline-flex;align-items:center;gap:5px}
+.pbar-leg i::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c,#2563EB)}
+.pbar{display:flex;align-items:center;gap:8px;margin-top:6px;width:100%;min-width:0}
+.pbar .lb{width:3.2em;flex:0 0 3.2em;font-size:11px;color:var(--mute);line-height:1.2}
+.pbar .track{flex:1 1 auto;display:flex;flex-direction:row;height:22px;border-radius:6px;overflow:hidden;background:var(--bg);border:1px solid var(--line);min-width:0;width:100%}
+.pbar .seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;min-width:0;color:#fff;padding:0 2px;overflow:hidden;white-space:nowrap}
+.pbar .seg.tiny{font-size:0}
+.pbar-wrap > .nums{display:flex;gap:10px;margin:4px 0 2px 3.4em;font-size:11px;color:var(--mute);flex-wrap:wrap}
+.pbar-wrap{margin-top:2px;width:100%}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0 2px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-weight:650;text-align:center;padding:4px 3px;white-space:nowrap}
+td{text-align:center;padding:5px 3px;border-top:1px solid var(--line);white-space:nowrap}
+td.l,th.l{text-align:left;white-space:normal}
+td.hot{color:var(--bad);font-weight:700}
+td.cold{color:var(--acc);font-weight:700}
+.sub{font-size:13px;font-weight:650;margin:10px 0 4px}
+.miss{color:var(--sub);font-size:13px;background:#FAFBFC;border:1px dashed var(--line2);border-radius:10px;padding:10px;text-align:center}
+details.more{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:4px 14px calc(env(safe-area-inset-bottom) + 20px);box-shadow:var(--shadow);overflow:hidden}
+details.more > summary{list-style:none;padding:12px 13px;font-weight:750;display:flex;align-items:center;gap:8px;cursor:pointer}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary:after{content:"›";margin-left:auto;color:var(--mute);font-size:18px;transition:transform .2s}
+details.more[open] > summary:after{transform:rotate(90deg)}
+details.more > summary em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px}
+.mtabs{display:flex;gap:4px;padding:0 12px 8px}
+.mtabs button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 2px;font-size:12px;font-weight:650;color:var(--sub);min-height:36px}
+.mtabs button.on{background:var(--accSoft);color:var(--acc);border-color:#BFDBFE}
+#pane{padding-bottom:8px}
+#pane details{background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:8px 12px;overflow:hidden}
+#pane summary{list-style:none;padding:12px;font-weight:650;display:flex;align-items:center;cursor:pointer;gap:6px}
+#pane summary::-webkit-details-marker{display:none}
+#pane summary:after{content:"›";margin-left:auto;color:var(--mute);font-size:18px;transition:transform .2s}
+#pane details[open] > summary:after{transform:rotate(90deg)}
+#pane summary em{font-style:normal;font-size:12px;color:var(--mute);font-weight:500}
+.bd{padding:0 12px 12px;font-size:14px}
+.row{display:grid;grid-template-columns:5.5em 1fr 3.2em;gap:8px;align-items:center;margin:7px 0}
+.row .n{font-size:13px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.two{display:flex;gap:4px;flex-direction:column}
+.two .bar{height:8px;margin:0}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chipb{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.chipb .chip{display:inline-block;font-size:11px;font-weight:700;color:var(--acc);background:var(--accSoft);border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.chipb .chipv{font-size:13.5px;line-height:1.55;word-break:break-word}
+.txt p{margin:0 0 8px;font-size:13.5px;line-height:1.55;word-break:break-word}
+.txt p:last-child{margin-bottom:0}
+.W,.D,.L{display:inline-block;width:20px;height:20px;border-radius:6px;color:#fff;font-size:11px;line-height:20px;text-align:center;margin:1px}
+.W{background:var(--ok)}.D{background:#94A3B8}.L{background:var(--bad)}
+.zjwrap{margin:8px 12px}
+#zjframe{width:100%;border:0;min-height:60vh;background:transparent;border-radius:14px;display:block}
+.exline{margin-top:8px;font-size:14px}
+.exline b{margin-right:6px}
+</style></head><body>
+<div id="app"></div><div id="det" aria-hidden="true"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=x=>x==null?'—':Math.round(x*100)+'%';
+/* Phone IA is proposal B: 工作台 / 赛果, filter chips, multi-open L1–L5.
+   Publishers: push d/ snaps only. Do not replace this file with the pre-B
+   template (top-level 五层 / 旧庄家 / 旧盘口). Decrypt and layer math stay as-is. */
+const S={day:0,lg:null,mid:null,tab:null,mode:'pred',data:null,st:{chip:false,flat:false,miss:false},open:{L1:false,L2:false,L3:false,L4:true,L5:true}};
+let listScroll=0;
+(function(){const m=location.hash.match(/u=([^&]+)/);if(m){localStorage.setItem('dv_u',decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname)}})();
+async function fetchBlob(){const u=localStorage.getItem('dv_u');const uu=u||'d/666778631308897b9ac29819/snap.bin';const r=await fetch(uu+(uu.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('取数据失败（'+r.status+'）');return new Uint8Array(await r.arrayBuffer())}
+async function open_(b,pass){if(String.fromCharCode(...b.slice(0,4))!=='DB01')throw new Error('数据格式不对');const it=new DataView(b.buffer,b.byteOffset).getUint32(4),salt=b.slice(8,24),iv=b.slice(24,36),ct=b.slice(36);
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct)}catch(e){throw new Error('口令不对')}
+ const s=new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(s).text())}
+function lock(msg){$('#app').innerHTML=`<div class="lock"><div class="lockcard"><h2>GS Positioning</h2><p class="mut">输入口令（只需一次，保存在本机）</p><input id="pw" type="password" autocomplete="current-password" placeholder="口令"><button class="btn pri" id="go" type="button">打开</button><p class="err">${esc(msg||'')}</p></div></div>`;
+ const go=()=>{localStorage.setItem('dv_p',$('#pw').value.trim());load()};
+ $('#go').onclick=go;
+ $('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+ const pw=$('#pw'); if(pw) pw.focus();
+}
+function closeSheet(){
+  S.mid=null;
+  const d=$('#det'); if(!d) return;
+  d.classList.remove('on'); d.setAttribute('aria-hidden','true'); d.innerHTML='';
+}
+async function load(){const p=localStorage.getItem('dv_p');if(!p)return lock();$('#app').innerHTML='<p class="foot" style="margin-top:30vh">加载中…</p>';
+ try{S.data=await open_(await fetchBlob(),p);S.mid=null;S.tab=null;S.lg=null;S.st={chip:false,flat:false,miss:false};closeSheet();{const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});const i=(S.data.days||[]).findIndex(d=>d.date===today);S.day=i>=0?i:0;}showList()}catch(e){if(e.message==='口令不对'){localStorage.removeItem('dv_p');lock('口令不对，请重输')}else $('#app').innerHTML=`<div class="lock"><div class="lockcard"><h2>暂时打不开</h2><p class="mut">${esc(e.message)}</p><button class="btn pri" type="button" onclick="load()">重试</button></div></div>`}}
+const ago=t=>{if(!t)return'—';const d=(Date.now()-new Date(t.replace(' ','T')+(/[Z+]/.test(t.slice(10))?'':'+08:00')))/6e4;return d<60?Math.max(1,Math.round(d))+' 分钟前':d<1440?Math.round(d/60)+' 小时前':Math.round(d/1440)+' 天前'};
+function dayName(i,d){
+  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
+  const diff=Math.round((Date.parse((d||today)+'T12:00:00+08:00')-Date.parse(today+'T12:00:00+08:00'))/864e5);
+  const names={[-1]:'昨天',0:'今天',1:'明天',2:'后天'};
+  return (names[diff]||(d||'').slice(5))+' '+(d||'').slice(5);
+}
+function gOrder(m){return m.giver==='a'?[2,1,0]:[0,1,2]}
+function lights(){
+  const f=S.data?.fresh||{};
+  const now=Date.now(),bj=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
+  const ageH=t=>{if(!t)return 1e9;const ms=Date.parse(String(t).replace(' ','T')+(String(t).includes('T')||/[Z+]/.test(String(t).slice(10))?'':'+08:00'));return (now-ms)/36e5};
+  const dayOf=t=>t?String(t).slice(0,10):'';
+  const tone=(age,soft,hard)=>age>=1e9||age>hard?'b':age>soft?'w':'';
+  const fmt=t=>{if(!t)return'—';const day=String(t).slice(0,10)===bj?'':String(t).slice(5,10).replace('-','/')+' ';return day+String(t).slice(11,16)};
+  const sp=f.sporttery_last_calculator_upload,spToday=dayOf(sp)===bj,spTone=spToday?tone(ageH(sp),12,24):'b';
+  const rows=[['出奇',f.chuqi_last_upload,tone(ageH(f.chuqi_last_upload),12,36)],['体彩',sp,spTone],['模型',f.six_last_generated,tone(ageH(f.six_last_generated),6,24)],['阵容',f.lineups_last_fetch,tone(ageH(f.lineups_last_fetch),6,24)]];
+  return`<div class="lights">${rows.map(([k,t,c])=>`<span class="lg ${c}"><i></i><b>${k}</b><em>${fmt(t)}</em></span>`).join('')}</div>`;
+}
+function footHtml(){
+  const D=S.data||{};
+  return `${lights()}<div class="foot">生成于 ${ago(D.at)}${D.fresh?.six_last_generated?' · 模型 '+ago(D.fresh.six_last_generated):''}${D.fresh?.titan_last_fetch?' · 采集 '+ago(D.fresh.titan_last_fetch):''}</div>`;
+}
+function header(){
+  return `<header><div class="top"><h1>GS Positioning</h1><button class="btn" type="button" id="btnReload">刷新</button></div>
+  <div class="hnav" role="tablist"><button type="button" role="tab" data-mode="pred" class="${S.mode==='pred'?'on':''}" aria-selected="${S.mode==='pred'}">工作台</button><button type="button" role="tab" data-mode="res" class="${S.mode==='res'?'on':''}" aria-selected="${S.mode==='res'}">赛果</button></div></header>`;
+}
+function bindChrome(){
+  const r=$('#btnReload'); if(r) r.onclick=()=>load();
+  document.querySelectorAll('.hnav [data-mode]').forEach(b=>b.onclick=()=>{
+    if(S.mode===b.dataset.mode) return;
+    S.mode=b.dataset.mode; S.tab=null; closeSheet(); showList();
+  });
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
+    S.day=+b.dataset.day;
+    const names=leaguesOfDay().map(x=>x[0]);
+    if(S.lg&&names.indexOf(S.lg)<0) S.lg=null;
+    closeSheet(); showList();
+  });
+}
+function dayMatches(){return ((S.data.days[S.day]||{m:[]}).m||[]).slice()}
+function leaguesOfDay(){
+  const map=new Map();
+  for(const m of dayMatches()){if(!map.has(m.lg))map.set(m.lg,[]);map.get(m.lg).push(m)}
+  return [...map.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'zh'));
+}
+function dayChips(){
+  const days=S.data.days||[];
+  if(!days.length) return '';
+  return `<section class="fsec"><div class="flab">视图</div><div class="fscroll">${days.map((d,i)=>`<button type="button" class="fchip${i==S.day?' on':''}" data-day="${i}">${esc(dayName(i,d.date))}${d.n!=null?' · '+d.n:''}</button>`).join('')}</div></section>`;
+}
+function hasChip(m){
+  const chip=m.chip||{};
+  return chip.total!=null||(Array.isArray(chip.sh)&&chip.sh.some(x=>x!=null))||(Array.isArray(chip.amt)&&chip.amt.some(x=>x!=null));
+}
+function bookLine(row){
+  if(!row) return null;
+  if(row.cut!=null&&row.cut!=='') return +row.cut;
+  if(row.open!=null&&row.open!=='') return +row.open;
+  return null;
+}
+function refLine(m){
+  const ah=(m.market&&m.market.ah)||{};
+  for(const b of ['澳门','威廉','Bet365']){
+    const line=bookLine(ah[b]);
+    if(line!=null&&!Number.isNaN(line)) return line;
+  }
+  const own=m.own||{};
+  const t=own.tf!=null&&own.tf!==''?own.tf:own.t0;
+  if(t!=null&&t!==''&&!Number.isNaN(+t)) return +t;
+  return null;
+}
+function isFlatMatch(m){const line=refLine(m);return line!=null&&Math.abs(line)<1e-9}
+function marketMissing(m){
+  const books=['澳门','威廉','Bet365'];
+  const ah=(m.market&&m.market.ah)||{};
+  for(const b of books){
+    const r=ah[b]; if(!r) continue;
+    if(r.open!=null||r.cut!=null||r.open_home!=null||r.cut_home!=null) return false;
+  }
+  const eu=m.eu||{};
+  for(const b of books){const r=eu[b]; if(r&&(r.open||r.cut)) return false}
+  const p=m.market&&m.market.p;
+  if(p&&p.some(x=>x!=null)) return false;
+  return true;
+}
+function filteredMatches(){
+  let ms=dayMatches();
+  if(S.lg) ms=ms.filter(m=>m.lg===S.lg);
+  if(S.st.chip) ms=ms.filter(hasChip);
+  if(S.st.flat) ms=ms.filter(isFlatMatch);
+  if(S.st.miss) ms=ms.filter(marketMissing);
+  return ms.sort((a,b)=>String(a.ko).localeCompare(String(b.ko))||String(a.no||'').localeCompare(String(b.no||''),'zh'));
+}
+function leagueChips(){
+  const lgs=leaguesOfDay();
+  return `<section class="fsec"><div class="flab">联赛</div><div class="fscroll"><button type="button" class="fchip${!S.lg?' on':''}" data-lg="">全部联赛</button>${lgs.map(([lg,ms])=>`<button type="button" class="fchip${S.lg===lg?' on':''}" data-lg="${esc(lg)}">${esc(lg)} · ${ms.length}</button>`).join('')}</div></section>`;
+}
+function statusChips(base){
+  const nChip=base.filter(hasChip).length, nFlat=base.filter(isFlatMatch).length, nMiss=base.filter(marketMissing).length;
+  const item=(k,label,n)=>`<button type="button" class="fchip${S.st[k]?' on':''}" data-st="${k}" aria-pressed="${S.st[k]?'true':'false'}">${label} · ${n}</button>`;
+  return `<section class="fsec"><div class="flab">状态</div><div class="frow">${item('chip','有出奇',nChip)}${item('flat','平手盘',nFlat)}${item('miss','缺市场',nMiss)}</div></section>`;
+}
+function showList(){if(!S.data) return; if(S.mode==='res') resultsView(); else workbench()}
+function workbench(){
+  const day=S.data.days[S.day]||{m:[]};
+  const base=dayMatches().filter(m=>!S.lg||m.lg===S.lg);
+  const ms=filteredMatches();
+  const dirty=!!(S.lg||S.st.chip||S.st.flat||S.st.miss);
+  const has=!!(day.m&&day.m.length);
+  const body=!has
+    ? '<div class="empty"><b>这一天还没有比赛数据</b>算完会自动更新。</div>'
+    : ms.length? ms.map(card).join('')
+    : '<div class="empty"><b>没有符合筛选的比赛</b>换一个联赛或状态。</div>';
+  const head=has?`<div class="listhead"><div class="blk">赛程列表 · ${ms.length} 场</div>${dirty?'<button class="linkish" type="button" id="btnClear">清除筛选</button>':''}</div>`:'';
+  $('#app').innerHTML=header()+`<main>${dayChips()}${leagueChips()}${statusChips(base)}${head}${body}${footHtml()}</main>`;
+  bindChrome(); bindFilters();
+}
+function bindFilters(){
+  document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{S.lg=b.dataset.lg||null; showList()});
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st; if(S.st[k]!=null) S.st[k]=!S.st[k]; showList()});
+  const c=$('#btnClear'); if(c) c.onclick=()=>{S.lg=null; S.st={chip:false,flat:false,miss:false}; showList()};
+  document.querySelectorAll('.mc').forEach(e=>e.onclick=()=>openMatch(e.dataset.id));
+}
+function bjNow(){return new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}).replace('T',' ')}
+function resultsRows(date){
+  const api=(S.data&&S.data.app&&S.data.app.api)||{};
+  return ((api['/api/results?date='+date]||{}).rows)||[];
+}
+function resultsDates(){
+  const api=(S.data&&S.data.app&&S.data.app.api)||{};
+  return Object.keys(api).filter(k=>k.indexOf('/api/results?date=')===0).map(k=>k.split('date=')[1]).sort().reverse();
+}
+function markHit(v){return v===true?'<span class="y">✓</span>':v===false?'<span class="x">✗</span>':'<span class="q">·</span>'}
+function resultsView(){
+  const D=S.data; if(!D) return;
+  let date=(D.days[S.day]||{}).date;
+  let rows=resultsRows(date);
+  const now=bjNow();
+  let rs=rows.filter(r=>r.score||(r.ko_bjt&&r.ko_bjt<=now));
+  let note='';
+  if(!rs.length){
+    for(const cand of resultsDates()){
+      if(cand===date) continue;
+      const alt=resultsRows(cand).filter(r=>r.score||(r.ko_bjt&&r.ko_bjt<=now));
+      if(alt.length){ date=cand; rs=alt; note='今天尚未开赛，先显示 '+cand.slice(5)+' 的赛果'; break; }
+    }
+  }
+  const done=rs.filter(r=>r.hit_1x2!=null&&r.cang!=='娱乐仓'&&(r.valid_pre||r.score));
+  const h1=done.filter(r=>r.hit_1x2).length;
+  const hd=rs.filter(r=>r.hit_hh!=null&&r.cang!=='娱乐仓'&&(r.valid_pre||r.score));
+  const h2=hd.filter(r=>r.hit_hh).length;
+  const pickTxt=r=>{
+    if(r.pick_1x2) return esc(r.pick_1x2);
+    const tt=String(r.pick_1x2_txt||'');
+    if(!tt || tt==='—' || /^已下架/.test(tt) || tt.indexOf('—')===0) return '—';
+    return esc(tt.slice(0,24));
+  };
+  const hhTxt=r=>{
+    if(r.pick_hh){
+      const line=r.pick_hh_line==null?'':((r.pick_hh_line>0?'+':'')+r.pick_hh_line+' ');
+      return `预测 <b>${esc(line+r.pick_hh)}</b> · 赛果 ${esc(r.res_hh||'—')}`;
+    }
+    if(r.res_hh) return `预测 — · 赛果 ${esc(r.res_hh)}`;
+    if(r.score) return '让球结果待结算';
+    return '未开';
+  };
+  const body=rs.length?rs.slice().sort((a,b)=>String(a.ko_bjt)<String(b.ko_bjt)?1:-1).map(r=>`<div class="rc">
+    <div class="meta">${esc(r.num||'')} · ${esc(r.league||'')} · ${esc(String(r.ko_bjt||'').slice(5,16))}${r.cang==='娱乐仓'?' · 娱乐仓':''}</div>
+    <div class="rt"><div class="vs">${esc(r.home||'')}<small>vs ${esc(r.away||'')}</small></div><div class="score">${r.score?esc(r.score):'<span class="q" style="font-size:13px">待赛果</span>'}</div></div>
+    <div class="rl"><span class="k">胜平负</span><span>预测 <b>${pickTxt(r)}</b> · 赛果 ${esc(r.res_1x2||'—')}</span>${markHit(r.hit_1x2)}</div>
+    <div class="rl"><span class="k">让球</span><span>${hhTxt(r)}</span>${r.pick_hh||r.res_hh?markHit(r.hit_hh):''}</div>
+  </div>`).join(''):'<div class="empty"><b>这一期还没有已开赛的场次</b></div>';
+  $('#app').innerHTML=header()+`<main>
+    ${dayChips()}
+    <div class="listhead"><div class="blk">已开赛 / 赛果</div></div>
+    ${note?`<div class="mut" style="margin:8px 2px">${esc(note)}</div>`:`<div class="mut" style="margin:8px 2px">${esc(date||'')} · ${rs.length} 场</div>`}
+    ${rs.length?`<div class="sum3"><div><b>${rs.length}</b><span>已开赛</span></div><div><b>${done.length?h1+'/'+done.length:'—'}</b><span>胜平负命中</span></div><div><b>${hd.length?h2+'/'+hd.length:'—'}</b><span>让球命中</span></div></div>`:''}
+    ${body}
+    <div class="foot">比分优先竞彩官方，缺数时用球探/Fotmob 回填；V1 胜平负下架后预测可能为空</div>
+    ${lights()}
+  </main>`;
+  bindChrome();
+}
+function bar3(p){if(!p||p.some(x=>x==null))return'<div class="bar"></div>';return`<div class="bar"><i style="width:${p[0]*100}%;background:#2563EB"></i><i style="width:${p[1]*100}%;background:#059669"></i><i style="width:${p[2]*100}%;background:#D97706"></i></div>`}
+function card(m){
+  const o=gOrder(m), mp=m.model&&m.model.p, kp=m.market&&m.market.p;
+  const tags=[
+    hasChip(m)?'<span class="tagb chip">出奇</span>':'',
+    isFlatMatch(m)?'<span class="tagb flat">平手</span>':'',
+    marketMissing(m)?'<span class="tagb miss">缺市场</span>':''
+  ].filter(Boolean).join('');
+  const theo=esc((m.model&&m.model.theo)||(m.market&&m.market.dir)||'');
+  const flat=isFlatMatch(m);
+  const markH=!flat&&m.giver==='h'?'<em class="gv">让</em>':'';
+  const markA=!flat&&m.giver==='a'?'<em class="gv">让</em>':'';
+  return `<button class="mc" type="button" data-id="${esc(m.id)}"><div class="meta"><span>${esc(m.no)} · ${esc(m.lg)} · ${esc(m.ko)}</span><span class="tags">${tags}</span></div>
+ <div class="tm"><span>${esc(m.h)}${markH}</span><span class="vs">VS</span><span class="r">${markA}${esc(m.a)}</span></div>
+ ${theo?`<div class="theo">${theo}</div>`:''}
+ ${mp?`<div class="lab"><span>模型 ${o.map(i=>pc(mp[i])).join(' / ')}</span></div>${bar3(o.map(i=>mp[i]))}`:'<div class="nod">模型：今天这场没有概率</div>'}
+ <div class="lab"><span>市场 ${kp?o.map(i=>pc(kp[i])).join(' / '):'—'}</span><span>${m.info?'':'基本面未采到'}</span></div>${bar3(kp?o.map(i=>kp[i]):null)}</button>`;
+}
+const sec=(t,sub,body,open)=>`<details ${open?'open':''}><summary>${t}${sub?`<em>${esc(sub)}</em>`:''}</summary><div class="bd">${body}</div></details>`;
+const miss=s=>`<div class="miss">${s}</div>`;
+function pr(n,a,b){return`<div class="row"><span class="n">${n}</span><div class="two"><div class="bar"><i style="width:${(a||0)*100}%;background:var(--acc)"></i></div><div class="bar"><i style="width:${(b||0)*100}%;background:#b8bfcf"></i></div></div><span class="v">${pc(a)}<br><span class="mut">${pc(b)}</span></span></div>`}
+const gl=L=>L?.length?L.map(x=>`<tr><td class="l">${esc((x.d||'').slice(2))}</td><td class="l">${esc(x.h)}</td><td><b>${esc(x.s)}</b></td><td class="l">${esc(x.a)}</td><td><span class="${x.r=='胜'?'W':x.r=='平'?'D':'L'}">${esc(x.r)}</span></td></tr>`).join(''):'';
+function tbl(T,name){return T?.length?`<div class="sub">${esc(name)}</div><div class="tscroll"><table><tr><th class="l"></th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>进</th><th>失</th><th>积分</th><th>名次</th></tr>${T.map(x=>`<tr><td class="l">${esc(x.n)}</td><td>${x.t}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td>${x.pt}</td><td>${x.rk||'—'}</td></tr>`).join('')}</table></div>`:`<div class="sub">${esc(name)}</div>${miss('没有积分榜（可能是杯赛）')}`}
+function sixRow(m){
+  try{
+    const day=S.data.days[S.day]||{date:''};
+    const six=(S.data.app&&S.data.app.api&&S.data.app.api['/api/six?date='+day.date])||{};
+    const rows=six.rows||[];
+    return rows.find(r=>String(r['球探ID'])===String(m.id) || (r['编号']&&m.no&&String(r['编号'])===String(m.no)));
+  }catch(e){return null}
+}
+function oddsreadOf(m){
+  const r=sixRow(m); if(!r) return null;
+  let F=r['框架']; if(typeof F==='string'){try{F=JSON.parse(F)}catch(e){F=null}}
+  return F&&F.oddsread?F.oddsread:null;
+}
+const appCss=()=>{const h=S.data.app?.html||'';return (h.match(/<style>[\s\S]*?<\/style>/g)||[]).join('')};
+
+function pc3(p){return (!p||!p.length)?'—':p.map(x=>x==null?'—':(Math.round(+x*1000)/10).toFixed(1).replace(/\.0$/,'')+'%').join(' / ')}
+function odds3(o){return (!o||!o.length)?'—':o.map(x=>x==null?'—':x).join('/')}
+function lineTxtN(x){if(x==null||x===''||Number.isNaN(+x))return '—';const v=+x;if(Math.abs(v)<1e-12)return '平手';return (v>0?'主让':'客让')+Math.abs(v)}
+function COLSPH(){return ['#2563EB','#059669','#D97706']}
+function splitBarsPhone(parts,rows){
+  const cols=COLSPH();
+  const leg='<div class="pbar-leg">'+parts.map((p,i)=>'<i style="--c:'+cols[i]+'">'+esc(p)+'</i>').join('')+'</div>';
+  const bar=(v,t)=>{
+    if(v==null) return '';
+    const raw=v.map(x=>x==null||x===''?null:Number(x));
+    const vals=raw.map(x=>x==null?0:x*100);
+    const sum=vals.reduce((a,b)=>a+b,0)||1;
+    const pctLab=x=>x==null?'—':(Math.round(x*10)/10).toFixed(1).replace(/\.0$/,'')+'%';
+    const segs=parts.map((p,i)=>{const pctW=vals[i]/sum*100;const label=pctLab(raw[i]==null?null:vals[i]);const tiny=pctW<14?' tiny':'';return '<div class="seg'+tiny+'" style="width:'+pctW+'%;background:'+cols[i]+'" title="'+esc(p)+' '+label+'">'+label+'</div>';}).join('');
+    const nums='<div class="nums">'+parts.map((p,i)=>{const label=pctLab(raw[i]==null?null:vals[i]);return '<span><b style="color:'+cols[i]+'">'+esc(p)+'</b> '+label+'</span>';}).join('')+'</div>';
+    return '<div class="pbar-wrap"><div class="pbar"><div class="lb">'+esc(t)+'</div><div class="track">'+segs+'</div></div>'+nums+'</div>';
+  };
+  return leg+rows.filter(r=>r&&r.v!=null).map(r=>bar(r.v,r.lab)).join('');
+}
+function euImp(trip){if(!trip)return null;const h=+trip.h,d=+trip.d,a=+trip.a;if(!(h>1&&d>1&&a>1))return null;const inv=[1/h,1/d,1/a],s=inv[0]+inv[1]+inv[2];return inv.map(x=>x/s)}
+function fmtTrip(t){return t?(''+t.h+'/'+t.d+'/'+t.a):'—'}
+function waterLine(home,away){if(home==null&&away==null)return '水位缺数';return '主水 '+(home??'—')+'／客水 '+(away??'—')}
+
+function sideName(m,side){if(side==='a')return m.a;if(side==='h')return m.h;return null}
+function lineSideTxt(line,home,away){
+  if(line==null||line===''||Number.isNaN(+line)) return null;
+  if(Math.abs(+line)<1e-9) return '平手';
+  return (+line>0?home:away)+'让'+Math.abs(+line);
+}
+function giverHero(m){
+  const bits=[];
+  if(isFlatMatch(m)) bits.push('让球方：平手');
+  else {
+    const side=m.giver_jc||m.giver;
+    if(side) bits.push('让球方：'+(side==='a'?m.a:m.h));
+  }
+  const ah=(m.market&&m.market.ah)||{};
+  const mk=ah['澳门']||ah['威廉']||ah['Bet365']||{};
+  const mLine=mk.cut!=null?mk.cut:mk.open;
+  const ms=lineSideTxt(mLine,m.h,m.a);
+  if(ms) bits.push('市场 '+ms);
+  return bits.length?bits.join(' · '):'让球方：—';
+}
+function marketFlowBook(db, ahRow){
+  const open=ahRow&&ahRow.open!=null?ahRow.open:db.open;
+  const cut=ahRow&&ahRow.cut!=null?ahRow.cut:db.cut;
+  const oH=ahRow&&ahRow.open_home!=null?ahRow.open_home:db.open_water;
+  const oA=ahRow&&ahRow.open_away!=null?ahRow.open_away:db.open_water_away;
+  const cH=ahRow&&ahRow.cut_home!=null?ahRow.cut_home:db.cut_water;
+  const cA=ahRow&&ahRow.cut_away!=null?ahRow.cut_away:db.cut_water_away;
+  const mktW=(line,h,a)=>{const T=line!=null?+line:0; if(T>1e-9)return h; if(T<-1e-9)return a; return h;};
+  const move=(()=>{if(open==null||cut==null)return db.line_move||null; if(Math.abs(open)>=0.01&&Math.abs(cut)>=0.01&&Math.sign(open)!==Math.sign(cut))return '换边'; const d=Math.abs(cut)-Math.abs(open); if(d>=0.24)return '升盘'; if(d<=-0.24)return '降盘'; return '盘口不变';})();
+  const g0=mktW(open,oH,oA), g1=mktW(cut,cH,cA);
+  let wm=null; if(g0!=null&&g1!=null&&!Number.isNaN(+g0)&&!Number.isNaN(+g1)){const d=+g1-+g0; wm=d<-1e-9?'降水':d>1e-9?'升水':'水位持平';}
+  let flow='—';
+  if(move==='换边') flow='换边';
+  else if(move==='升盘') flow='走上盘';
+  else if(move==='降盘') flow='走下盘';
+  else if(wm==='降水') flow='走上盘';
+  else if(wm==='升水') flow='走下盘';
+  else if(move==='盘口不变'&&(wm==='水位持平'||!wm)) flow='盘水均稳';
+  else if(db.flow) flow=db.flow;
+  return {flow, move, g0, g1, wm, open, cut};
+}
+function flowCls(flow){if(flow==='走上盘')return 'up'; if(flow==='走下盘')return 'dn'; if(flow==='换边')return 'warn'; return 'hold'}
+function heatSide(heat, lab){
+  const s=String(heat||'');
+  if(lab==='主'&&/主热/.test(s)) return '热'; if(lab==='主'&&/主冷/.test(s)) return '冷';
+  if(lab==='平'&&/平热/.test(s)) return '热'; if(lab==='平'&&/平冷/.test(s)) return '冷';
+  if(lab==='客'&&/客热/.test(s)) return '热'; if(lab==='客'&&/客冷/.test(s)) return '冷';
+  return '—';
+}
+function exposureRaw(m){
+  const c=m.chip||{};
+  if(c.exposure!=null&&c.exposure!=='') return c.exposure;
+  if(c['敞口']!=null&&c['敞口']!=='') return c['敞口'];
+  if(m.exposure!=null&&m.exposure!=='') return m.exposure;
+  if(m['敞口']!=null&&m['敞口']!=='') return m['敞口'];
+  const t=m.txt||{};
+  if(t['敞口']!=null&&t['敞口']!=='') return t['敞口'];
+  return '';
+}
+function exposureText(m){
+  const raw=exposureRaw(m);
+  if(raw==null||raw==='') return '';
+  let ex='';
+  if(typeof raw==='string'||typeof raw==='number') ex=String(raw).trim();
+  else if(typeof raw==='object'){
+    ex=String(raw.label||raw.text||raw.side||raw.name||(raw.value!=null?raw.value:'')).trim();
+  }
+  if(!ex) return '';
+  if(isFlatMatch(m)) return ex;
+  const side=m.giver_jc||m.giver;
+  if(!side) return ex;
+  const name=side==='a'?m.a:side==='h'?m.h:'';
+  const other=side==='a'?m.h:side==='h'?m.a:'';
+  if(name&&(ex==='让'||ex==='让盘')) return '让（'+name+'）';
+  if(other&&(ex==='受'||ex==='受盘')) return '受（'+other+'）';
+  return ex;
+}
+function theoryLine(m){
+  const own=m.own||{};
+  const a=own.t0!=null&&own.t0!==''?lineTxtN(own.t0):'';
+  const b=own.tf!=null&&own.tf!==''?lineTxtN(own.tf):'';
+  if(a&&b&&a!==b) return a+' → '+b;
+  if(a||b) return a||b;
+  const theo=m.model&&m.model.theo;
+  return theo?String(theo):'';
+}
+function stdOddsLine(o){
+  return '<div class="stdnote"><span>对应标准赔率</span><b>'+esc(odds3(o))+'</b></div>';
+}
+function layerBody(m, k){
+  const own=m.own||{}, parts=['主胜','平','客胜'];
+  const p0=own.p0||(m.model&&(m.model.p0||null))||null, p1=own.p1||(m.model&&(m.model.p1||m.model.p))||null, mk=m.market&&m.market.p||null;
+  const I=m.info||{}, books=['澳门','威廉','Bet365'];
+  if(k==='L1'){
+    const line=own.t0!=null&&own.t0!==''?lineTxtN(own.t0):((m.model&&(m.model.theo0||m.model.theo))||'—');
+    let h='<div class="hint">未修正广实 · 开深/开浅不在此层</div>';
+    h+='<div class="kv"><b>定位</b><span>'+esc(own.tier||(m.txt&&m.txt['档'])||'—')+'</span><b>档差</b><span>'+esc(own.dang??(m.l2&&m.l2.gap)??'—')+'</span>'+(own.sys?('<b>尺</b><span>'+esc(own.sys)+'</span>'):'')+'</div>';
+    h+='<div class="linehero"><div class="lh-k">理论让球</div><div class="lh-v">'+esc(line)+'</div></div>';
+    h+=(p0?splitBarsPhone(parts,[{lab:'第一层',v:p0}]):miss('还没有第一层概率'));
+    h+=stdOddsLine(own.odds0);
+    h+='<div class="mut" style="margin-top:6px">未修正广实结果；开深/开浅不在此层。</div>';
+    return h;
+  }
+  if(k==='L2'){
+    let h='<div class="hint">只展示与输入 · 不输出修正后线或概率</div>';
+    if(I.inj&&((I.inj.h&&I.inj.h.length)||(I.inj.a&&I.inj.a.length))) h+='<div class="kv"><b>'+esc(m.h)+' 伤停</b><span>'+(I.inj.h||[]).map(esc).join('；')+'</span><b>'+esc(m.a)+' 伤停</b><span>'+(I.inj.a||[]).map(esc).join('；')+'</span></div>';
+    else h+=miss('没有伤停数据');
+    const xi=I.xi;
+    if(xi&&((xi.h&&xi.h.length)||(xi.a&&xi.a.length))){
+      const names=(arr)=>(arr||[]).slice(0,11).map(x=>esc(x.no?(x.no+' '+x.name):(x.name||x))).join(' · ');
+      h+='<div class="sub">首发</div><div class="kv"><b>'+esc(m.h)+'</b><span>'+(names(xi.h)||'—')+'</span><b>'+esc(m.a)+'</b><span>'+(names(xi.a)||'—')+'</span></div>';
+    }
+    const fitParts=(own.fitness&&own.fitness.parts)||[];
+    if(fitParts.length) h+='<div class="sub">赛程体能</div><ul style="margin:4px 0 0 1.1em;padding:0;font-size:13px">'+fitParts.map(p=>'<li>'+esc(p.kind)+' · '+esc(p.detail||'')+'</li>').join('')+'</ul>';
+    if(own.form) h+='<div class="mut" style="margin-top:8px">近况 '+esc(own.form.home||'—')+' / '+esc(own.form.away||'—')+'（权重 0，不改线不改 p）</div>';
+    h+='<div class="mut" style="margin-top:6px">本层不输出修正后线或概率。</div>';
+    return h;
+  }
+  if(k==='L3'){
+    const before=own.t0!=null&&own.t0!==''?lineTxtN(own.t0):'—';
+    const after=own.tf!=null&&own.tf!==''?lineTxtN(own.tf):((m.model&&m.model.theo)||'—');
+    let h='<div class="hint">'+(own.moved?'已动线':'线未动')+' · 近况权重 0 · 只改线</div>';
+    h+='<div class="linepair"><div class="linehero"><div class="lh-k">修正前</div><div class="lh-v">'+esc(before)+'</div></div><div class="linehero"><div class="lh-k">修正后</div><div class="lh-v">'+esc(after)+(own.moved?' <span class="badge">已动</span>':' <span class="badge quiet">未动</span>')+'</div></div></div>';
+    if(own.nudges&&own.nudges.length) h+='<div class="sub">修正来源（只改线）</div><ul style="margin:4px 0 0 1.1em;padding:0;font-size:13px">'+own.nudges.map(it=>{const d=it.delta==null?'':((it.delta>0?'+':'')+Number(it.delta).toFixed(3));return '<li>'+esc(it.source)+(d?' '+d:'')+(it.note?' · '+esc(it.note):'')+'</li>';}).join('')+'</ul>';
+    if(p0||p1) h+=splitBarsPhone(parts,[{lab:'第一层',v:p0||p1},{lab:'第三层',v:p1||p0}]);
+    else h+=miss('还没有修正后概率');
+    h+=stdOddsLine(own.odds1||own.odds0);
+    h+='<div class="mut" style="margin-top:6px">'+(own.moved?'线已动，概率随修正后理论重查 stdp。':'线未动，第三层与第一层同数但分行显示。')+(own.src?' · '+esc(own.src):'')+'</div>';
+    return h;
+  }
+  if(k==='L4'){
+    let h='<div class="hint">只对照 · 开深/开浅不改线 · 走上/下盘按该家市场盘口</div><div class="sub">亚盘 · 盘口+水位 · 深浅 · 走上/下盘</div>';
+    const ah=(m.market&&m.market.ah)||{}, depthBooks=(own.depth&&own.depth.books)||[];
+    h+='<div class="mut" style="margin:0 0 6px">上盘=该家市场盘口让球方（正数主让看主水）。开深开浅仍对照理论。</div>';
+    h+=books.map(name=>{
+      const row=ah[name]||{}, db=depthBooks.find(b=>b.book===name)||{};
+      const ff=marketFlowBook(db,row);
+      const oLine=ff.open, cLine=ff.cut;
+      return '<div class="book"><div class="bh">'+esc(name)+' <span class="flow '+flowCls(ff.flow)+'">'+esc(ff.flow||'—')+'</span></div>'+
+        '<div style="margin-top:4px;font-size:13px">初 <b>'+esc(lineTxtN(oLine))+'</b> · '+esc(waterLine(row.open_home!=null?row.open_home:db.open_water,row.open_away!=null?row.open_away:db.open_water_away))+'</div>'+
+        '<div style="margin-top:2px;font-size:13px">末 <b>'+esc(lineTxtN(cLine))+'</b> · '+esc(waterLine(row.cut_home!=null?row.cut_home:db.cut_water,row.cut_away!=null?row.cut_away:db.cut_water_away))+'</div>'+
+        '<div class="mut" style="margin-top:4px">盘路 '+esc(ff.move||'—')+' · 上盘水 '+(ff.g0??'—')+'→'+(ff.g1??'—')+(ff.wm?'（'+esc(ff.wm)+'）':'')+'</div>'+
+        '<div class="mut">vs 第一层 '+esc(lineTxtN(own.t0))+'：初 '+esc(db.open_label||'—')+' · 末 '+esc(db.cut_label||'—')+'</div>'+
+        '<div class="mut">vs 第三层 '+esc(lineTxtN(own.tf))+'：初 '+esc(db.open_label_final||'—')+' · 末 '+esc(db.cut_label_final||'—')+'</div></div>';
+    }).join('');
+    if(own.depth&&own.depth.disagree) h+='<div class="mut">三家分歧。</div>';
+    h+='<div class="sub">欧赔三家 · 横向百分比条</div>';
+    const eu=m.eu||{};
+    h+=books.map(name=>{
+      const row=eu[name]; if(!row) return '<div class="mut">'+esc(name)+' 欧赔缺数</div>';
+      const oP=euImp(row.open), cP=euImp(row.cut);
+      const one=(title,trip,p,at)=>{
+        if(!p) return '<div class="mut">'+esc(title)+' 缺数</div>';
+        return '<div class="mut" style="margin-top:4px">'+esc(title)+' '+esc(fmtTrip(trip))+(at?' · '+esc(String(at).replace('T',' ').slice(5,16)):'')+'</div>'+splitBarsPhone(parts,[{lab:title,v:p}]).replace(/<div class="pbar-leg">[\s\S]*?<\/div>/,'');
+      };
+      return '<div class="book"><div class="bh">'+esc(name)+'</div><div class="pbar-leg">'+parts.map((p,i)=>'<i style="--c:'+COLSPH()[i]+'">'+esc(p)+'</i>').join('')+'</div>'+one('初盘',row.open,oP,row.open_at)+one('最后',row.cut,cP,row.cut_at)+'</div>';
+    }).join('');
+    h+='<div class="sub">广实标准概率 ↔ 三家欧赔去水隐含（固定三行）</div>';
+    const mkAvg=(()=>{if(mk&&mk.some(x=>x!=null))return mk;const ims=books.map(b=>euImp((eu[b]||{}).cut||(eu[b]||{}).open)).filter(Boolean);if(!ims.length)return null;return [0,1,2].map(i=>ims.reduce((a,x)=>a+x[i],0)/ims.length)})();
+    h+=splitBarsPhone(parts,[{lab:'第一层',v:p0||p1},{lab:'第三层',v:p1||p0},{lab:'市场',v:mkAvg}]);
+    h+='<div class="mut" style="margin-top:6px">开深开浅与走上/下盘只对照。立博不进官方三家。</div>';
+    return h;
+  }
+  const chip=m.chip||{};
+  const has=hasChip(m);
+  let h='<div class="hint">模型后对照 · 不进定位、不改线、不改概率</div>';
+  if(has){
+    const fmtAmt=x=>x==null||x===''?'—':Math.round(+x).toLocaleString('zh-CN');
+    const fmtSh=x=>x==null?'—':((+x<=1?+x*100:+x).toFixed(1)+'%');
+    let amts=chip.amt||[null,null,null]; const sh=chip.sh||[null,null,null];
+    if(chip.total!=null) amts=amts.map((a,i)=>{if(a!=null)return a;if(sh[i]==null)return null;const s=+sh[i]<=1?+sh[i]:+sh[i]/100;return Math.round(+chip.total*s)});
+    const hot=chip.hot||chip['热点'];
+    h+='<div class="mut">阶段 '+esc(chip.phase||'—')+(chip.at?' · '+esc(String(chip.at).replace('T',' ').slice(0,16)):'')+(chip.total!=null?' · 总量 '+fmtAmt(chip.total):'')+(hot?' · 热点 '+esc(String(hot)):'')+'</div>';
+    const labs=['主','平','客'];
+    h+='<div class="tscroll"><table><tr><th></th><th>流向金额</th><th>份额</th><th>冷热</th></tr>'+labs.map((lb,i)=>{
+      const t=heatSide(chip.heat,lb); const cls=t==='热'?'hot':t==='冷'?'cold':'';
+      return '<tr><td>'+lb+'</td><td>'+fmtAmt(amts[i])+'</td><td>'+fmtSh(sh[i])+'</td><td class="'+cls+'">'+esc(t)+'</td></tr>';
+    }).join('')+'</table></div>';
+    if(chip.heat) h+='<div class="mut" style="margin-top:4px">冷热 '+esc(String(chip.heat))+'</div>';
+  } else h+=miss('本场暂无出奇成交快照');
+  const ex=exposureText(m);
+  if(ex) h+='<div class="exline"><b>敞口</b> '+esc(ex)+'<div class="mut">买卖盘不平衡（不是大单的同义词）</div></div>';
+  h+='<div class="mut" style="margin-top:6px">出奇不进定位/改线/概率。</div>';
+  return h;
+}
+const LAYER_META={L1:['L1','广实','L1 · 广实定位与理论让球'],L2:['L2','基本面','L2 · 基本面 / 伤停 / 赛程体能'],L3:['L3','修正','L3 · 修正后理论'],L4:['L4','市场','L4 · 市场亚盘+欧赔对照'],L5:['L5','出奇','L5 · 出奇详细数据']};
+function layerPanel(m,k){
+  let body='';
+  try{body=layerBody(m,k)}catch(err){body=`<div class="miss">这一层渲染出错：${esc(err.message||err)}</div>`}
+  return `<section class="panel" data-panel="${k}"><h2>${LAYER_META[k][2]}</h2>${body}</section>`;
+}
+function findMatch(){
+  return ((S.data.days[S.day]||{m:[]}).m||[]).find(x=>String(x.id)===String(S.mid))||null;
+}
+function paintLayers(m){
+  const box=$('#layerBox'); if(!box) return;
+  const order=['L1','L2','L3','L4','L5'];
+  const toggles=order.map(k=>{
+    const on=!!S.open[k], meta=LAYER_META[k];
+    return `<button type="button" class="toggle${on?' on':''}" data-ly="${k}" aria-expanded="${on?'true':'false'}"><div class="t"><b>${meta[0]}</b><span>${meta[1]}</span></div><div class="d">${on?'已展开':'点击展开'}</div></button>`;
+  }).join('');
+  const blocks=order.filter(k=>S.open[k]).map(k=>layerPanel(m,k)).join('');
+  const empty=blocks?'':`<div class="empty"><b>层级都收起了</b>点上面的卡片展开，可以同时打开多层。</div>`;
+  box.innerHTML=`<div class="togbar"><div class="flab">功能层 · 可多开</div><div class="toggle-grid">${toggles}</div></div><div class="layerStack">${blocks||empty}</div>`;
+  box.querySelectorAll('[data-ly]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.ly; S.open[k]=!S.open[k]; paintLayers(m);
+  });
+}
+function openMatch(id){
+  listScroll=window.scrollY||document.documentElement.scrollTop||0;
+  S.mid=id; S.tab=null;
+  S.open={L1:false,L2:false,L3:false,L4:true,L5:true};
+  renderMatch();
+}
+function renderMatch(){
+  const m=findMatch();
+  if(!m){closeSheet(); return}
+  $('#det').innerHTML=`<div class="mhead"><button class="back" type="button" id="btnBack">‹ 赛程</button></div>
+  <div class="sheetbody" id="sheetbody">
+    <div class="hero"><div class="kicker">${esc(m.no)} · ${esc(m.lg)} · ${esc(m.ko)}</div><h1>${esc(m.h)} <span>vs</span> ${esc(m.a)}</h1>${theoryLine(m)?`<div class="hero-line"><div class="k">理论让球</div><div class="v">${esc(theoryLine(m))}</div></div>`:''}<div class="sub">${giverHero(m).split(' · ').map(p=>`<span>${esc(p)}</span>`).join('')}</div></div>
+    <div id="layerBox"></div>
+    <details class="more" id="more"><summary>更多资料<em>摘要 · 基本面 · 庄家 · 盘口</em></summary>
+      <div class="mtabs"><button type="button" data-t="board">摘要</button><button type="button" data-t="parse">基本面</button><button type="button" data-t="zj">庄家</button><button type="button" data-t="odds">盘口</button></div>
+      <div id="pane"></div>
+    </details>
+  </div>`;
+  $('#det').classList.add('on'); $('#det').setAttribute('aria-hidden','false');
+  $('#btnBack').onclick=e=>{e.preventDefault(); closeMatch()};
+  const more=$('#more');
+  if(more) more.addEventListener('toggle',()=>{ if(more.open && !S.tab){ S.tab='board'; paintExtra(m); } });
+  document.querySelectorAll('#more .mtabs [data-t]').forEach(b=>b.onclick=e=>{
+    e.preventDefault(); S.tab=b.dataset.t; const det=$('#more'); if(det && !det.open) det.open=true; paintExtra(m);
+  });
+  paintLayers(m);
+  const sb=$('#sheetbody'); if(sb) sb.scrollTop=0;
+}
+function paintExtra(m){
+  document.querySelectorAll('#more .mtabs [data-t]').forEach(b=>b.classList.toggle('on', b.dataset.t===S.tab));
+  fillPane(m);
+}
+function closeMatch(){closeSheet(); requestAnimationFrame(()=>window.scrollTo(0, listScroll))}
+function fillPane(m){
+  const pane=$('#pane'); if(!pane||!S.tab) return;
+  try{
+    if(S.tab==='zj'){
+      const z=tabZj(m);
+      pane.innerHTML=z.html;
+      if(z.doc){
+        const f=$('#zjframe');
+        if(f){ f.srcdoc=z.doc; f.onload=()=>{try{f.style.height=Math.max(480,(f.contentDocument.body.scrollHeight||480)+24)+'px'}catch(e){}}; }
+      }
+      return;
+    }
+    if(S.tab==='board') pane.innerHTML=tabBoard(m);
+    else if(S.tab==='parse') pane.innerHTML=tabParse(m);
+    else if(S.tab==='odds') pane.innerHTML=tabOdds(m);
+    else pane.innerHTML='';
+  }catch(err){
+    pane.innerHTML=`<div class="miss">这一页渲染出错：${esc(err.message||err)}</div>`;
+  }
+}
+function tabBoard(m){
+  const o=gOrder(m),gn=m.giver==='a'?m.a:m.h,rn=m.giver==='a'?m.h:m.a;
+  const nm=['让球方胜','平','受让方胜'];
+  return sec('模型 vs 市场','蓝=模型 灰=市场',`<div class="sub">胜平负（让球方视角）</div>${m.model.p?'':miss('今天这场没有模型概率')}${o.map((i,k)=>pr(nm[k]+'<br><span class="mut">'+esc(k==1?'':k==0?gn:rn)+'</span>',m.model.p?.[i],m.market.p?.[i])).join('')}
+  <div class="mut">市场来源：${esc(m.market.src||'—')} · 模型状态：${esc(m.model.state||'—')}</div>
+  <div class="sub">让球</div><div class="kv"><b>模型理论</b><span>${esc(m.model.theo||'—')}</span>${m.model.ahm?`<b>模型分布</b><span>赢 ${pc(m.model.ahm.win)} · 赢半 ${pc(m.model.ahm.half_win)} · 走 ${pc(m.model.ahm.push)} · 输半 ${pc(m.model.ahm.half_lose)} · 输 ${pc(m.model.ahm.lose)}</span>`:''}<b>市场走向</b><span>${esc(m.market.dir||'—')}</span></div>
+  ${m.market.ah?`<div class="tscroll"><table style="margin-top:8px"><tr><th class="l">来源</th><th>初</th><th>停售</th><th>形态</th></tr>${Object.entries(m.market.ah).map(([c,v])=>`<tr><td class="l">${esc(c)}</td><td>${v.open??'—'}</td><td>${v.cut??'—'}</td><td>${esc(v.b_cut||'')}</td></tr>`).join('')}</table></div><div class="mut">正数=主让，负数=客让</div>`:miss('还没有让球数据')}`,true);
+}
+function chipBlock(lab,txt){return`<div class="chipb"><span class="chip">${esc(lab)}</span><div class="chipv">${esc(txt)}</div></div>`}
+function longParas(s){
+  const parts=String(s||'').split(/[｜|；;\n]+/).map(x=>x.trim()).filter(Boolean);
+  if(!parts.length) return miss('暂无');
+  return`<div class="txt">${parts.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;
+}
+const STAT_LAB={total:'场次',avgGetGoal:'场均进球',avgLoseGoal:'场均失球',wasShots:'射正',avgControl:'控球%',avgCorner:'场均角球',winScale:'胜%',drawScale:'平%',loseScale:'负%'};
+function fmtStat(side){
+  if(!side||typeof side!=='object') return '';
+  const rows=Object.entries(STAT_LAB).filter(([k])=>side[k]!=null&&side[k]!=='');
+  if(!rows.length) return '';
+  return rows.map(([k,lab])=>`<b>${lab}</b><span>${esc(side[k])}</span>`).join('');
+}
+function fmtObj(o){
+  if(o==null) return '';
+  if(typeof o!=='object') return esc(o);
+  const rows=Object.entries(o).filter(([,v])=>v!=null&&v!=='');
+  if(!rows.length) return '';
+  return rows.map(([k,v])=>`<b>${esc(k)}</b><span>${esc(typeof v==='object'?JSON.stringify(v):v)}</span>`).join('');
+}
+function tabParse(m){
+  const I=m.info, T=m.txt||{};
+  let h='';
+  const keys=[['档','档'],['位','位'],['布','布'],['向','向'],['对盘','对盘'],['对照结论','对照'],['九类提示','九类']];
+  const chips=keys.filter(([k])=>T[k]).map(([k,lab])=>chipBlock(lab,T[k])).join('');
+  h+=sec('解读摘要','模型文字',chips?`<div class="chips">${chips}</div>`:miss('这场还没有解读文字'),true);
+  if(!I){h+=sec('基本面','',miss('这场的基本面还没采到（Mac 每天 10:30 / 15:30 / 20:30 自动采）'),true);return h}
+  h+=sec('基本面','积分榜',tbl(I.tbl?.h,m.h)+tbl(I.tbl?.a,m.a)+(I.pre?.length?`<div class="sub">赛前简析</div>${I.pre.map(x=>`<p class="mut" style="font-size:13px;color:var(--ink);line-height:1.5">${esc(x)}</p>`).join('')}`:''),true);
+  h+=sec('近期战绩',`${esc(m.h)} / ${esc(m.a)}`,`<div class="sub">${esc(m.h)}</div><div class="tscroll"><table><tr><th class="l">日</th><th class="l">主</th><th>比</th><th class="l">客</th><th></th></tr>${gl(I.form?.h)}</table></div><div class="sub">${esc(m.a)}</div><div class="tscroll"><table><tr><th class="l">日</th><th class="l">主</th><th>比</th><th class="l">客</th><th></th></tr>${gl(I.form?.a)}</table></div>`,false);
+  h+=sec('交锋','',I.h2h?.length?`<div class="tscroll"><table><tr><th class="l">日</th><th class="l">主</th><th>比</th><th class="l">客</th><th></th></tr>${gl(I.h2h)}</table></div>`:miss('没有交锋数据'),false);
+  h+=sec('伤停','',(I.inj&&(I.inj.h?.length||I.inj.a?.length))?`<div class="kv"><b>${esc(m.h)}</b><span>${(I.inj.h||[]).map(esc).join('；')||'—'}</span><b>${esc(m.a)}</b><span>${(I.inj.a||[]).map(esc).join('；')||'—'}</span></div>`:miss('没有伤停数据'),false);
+  if(I.stat){
+    const hs=fmtStat(I.stat.h), as=fmtStat(I.stat.a), xg=fmtObj(I.stat.xg);
+    if(hs||as||xg){
+      h+=sec('统计 / xG','',`<div class="kv">${hs?`<b>${esc(m.h)}</b><span></span>${hs}`:''}${as?`<b>${esc(m.a)}</b><span></span>${as}`:''}${xg?`<b>xG</b><span></span>${xg}`:''}</div>`,false);
+    }
+  }
+  return h;
+}
+function tabZj(m){
+  const o=oddsreadOf(m);
+  if(!o||!o.card) return {html:`<div style="margin:14px">${miss('本场没有庄家解读（出奇未到或框架未写）')}</div>`};
+  const line=(o.intent&&o.intent.explain)||o.headline||'';
+  const doc=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${appCss()}<style>body{margin:0;padding:4px 2px 20px;background:transparent}</style></head><body>
+  <div class="zjt" style="font-size:12px;opacity:.8;margin:0 4px 8px">${esc(line)}</div>
+  ${o.card}
+  </body></html>`;
+  return {html:`<div class="zjwrap"><iframe id="zjframe" title="庄家解读" sandbox="allow-same-origin"></iframe></div>`, doc};
+}
+function tabOdds(m){
+  const T=m.txt||{}, L2=m.l2, L3=m.l3;
+  let h='';
+  h+=sec('亚盘变化','初盘 → 停售',m.market.ah?`<div class="tscroll"><table><tr><th class="l">来源</th><th>初</th><th>停售</th><th>形态</th></tr>${Object.entries(m.market.ah).map(([c,v])=>`<tr><td class="l">${esc(c)}</td><td>${v.open??'—'}</td><td>${v.cut??'—'}</td><td>${esc(v.b_cut||v.b_open||'')}</td></tr>`).join('')}</table></div><div class="mut">正数=主让，负数=客让 · 市场走向：${esc(m.market.dir||'—')}</div>`:miss('还没有亚盘数据'),true);
+  if(L2) h+=sec('理论盘 / 九类', '', `<div class="kv"><b>让球方</b><span>${esc(L2.giver||'—')}</span><b>理论</b><span>${esc(L2.theo_txt||m.model.theo||'—')}</span><b>初/停</b><span>${esc(L2.open??'—')} → ${esc(L2.cut??'—')}</span><b>九类</b><span>${esc(L2.nine||T['九类提示']||'—')}</span><b>桶</b><span>${esc(L2.bucket||'—')}</span></div>`,true);
+  if(T['欧赔对照']) h+=sec('欧赔对照','',longParas(T['欧赔对照']),true);
+  if(L3){
+    const std=fmtObj(L3.std), pay=fmtObj(L3.pay);
+    h+=sec('欧赔落点','L3',`<div class="kv"><b>体系</b><span>${esc(L3.sys||'—')}</span>${std?`<b>标准</b><span></span>${std}`:''}${pay?`<b>均赔</b><span></span>${pay}`:''}</div>`,false);
+  }
+  if(T['对照结论']) h+=sec('对照结论','',longParas(T['对照结论']),false);
+  return h||`<div style="margin:14px">${miss('盘口数据还没齐')}</div>`;
+}
+load();
+</script></body></html>
